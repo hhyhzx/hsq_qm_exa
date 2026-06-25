@@ -636,7 +636,7 @@ function renderNonMCQuestion(q, container, isErrorMode) {
     html += '<textarea class="student-answer-area" id="' + textId + '" placeholder="✏️ 在这里写下你的答案..."></textarea>';
 
     // Show answer toggle
-    html += '<button class="reveal-btn" id="btn-' + ansId + '" onclick="toggleAnswer(\'' + ansId + '\'', this)">📝 我写好了，查看答案</button>';
+    html += '<button class="reveal-btn" id="btn-' + ansId + '" onclick="toggleAnswer(\'' + ansId + '\', this)">📝 我写好了，查看答案</button>';
     html += '<div class="answer-panel" id="' + ansId + '">';
     html += '<div class="ans-label">✅ 参考答案：</div>';
     html += '<div class="ans-text">' + highlightKeywords(sq.answer, sq.keywords) + '</div>';
