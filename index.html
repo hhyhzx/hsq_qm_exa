@@ -254,6 +254,23 @@ body {
   font-weight: 600;
 }
 .reveal-btn:active { background: #E3F2FD; }
+.student-answer-area {
+  width: 100%;
+  min-height: 80px;
+  padding: 12px;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  font-family: inherit;
+  color: #333;
+  background: #FAFAFA;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+.student-answer-area:focus { outline: none; border-color: #1565C0; background: #fff; }
+.student-answer-area::placeholder { color: #bbb; }
 .answer-panel {
   background: #E8F5E9;
   border-radius: 10px;
@@ -612,9 +629,14 @@ function renderNonMCQuestion(q, container, isErrorMode) {
     if (sq.label) html += '<div class="sub-q-label">' + escapeHtml(sq.label) + '</div>';
     html += '<div class="sub-q-text">' + escapeHtml(sq.text) + '</div>';
 
-    // Show answer toggle for non-error mode
     const ansId = 'ans-' + q.id + '-' + si;
-    html += '<button class="reveal-btn" onclick="toggleAnswer(\'' + ansId + '\')">📝 显示答案</button>';
+    const textId = 'text-' + q.id + '-' + si;
+
+    // Student draft area
+    html += '<textarea class="student-answer-area" id="' + textId + '" placeholder="✏️ 在这里写下你的答案..."></textarea>';
+
+    // Show answer toggle
+    html += '<button class="reveal-btn" id="btn-' + ansId + '" onclick="toggleAnswer(\'' + ansId + '\'', this)">📝 我写好了，查看答案</button>';
     html += '<div class="answer-panel" id="' + ansId + '">';
     html += '<div class="ans-label">✅ 参考答案：</div>';
     html += '<div class="ans-text">' + highlightKeywords(sq.answer, sq.keywords) + '</div>';
@@ -636,9 +658,12 @@ function renderNonMCQuestion(q, container, isErrorMode) {
   container.innerHTML = html;
 }
 
-function toggleAnswer(ansId) {
+function toggleAnswer(ansId, btn) {
   const panel = document.getElementById(ansId);
   panel.classList.toggle('show');
+  if (btn) {
+    btn.textContent = panel.classList.contains('show') ? '📝 隐藏答案' : '📝 我写好了，查看答案';
+  }
 }
 
 function handleMCAnswer(idx) {
