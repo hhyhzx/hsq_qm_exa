@@ -254,6 +254,8 @@ body {
   font-weight: 600;
 }
 .reveal-btn:active { background: #E3F2FD; }
+.reveal-btn:disabled { background: #f5f5f5; color: #999; border-color: #e0e0e0; cursor: default; }
+.countdown-timer { color: #E65100; font-weight: 700; }
 .student-answer-area {
   width: 100%;
   min-height: 80px;
@@ -613,6 +615,7 @@ function renderMCQuestion(q, container, isErrorMode) {
 
   html += '</div>';
   container.innerHTML = html;
+  startCountdowns(container);
 }
 
 function renderNonMCQuestion(q, container, isErrorMode) {
@@ -635,8 +638,12 @@ function renderNonMCQuestion(q, container, isErrorMode) {
     // Student draft area
     html += '<textarea class="student-answer-area" id="' + textId + '" placeholder="✏️ 在这里写下你的答案..."></textarea>';
 
-    // Show answer toggle
-    html += '<button class="reveal-btn" id="btn-' + ansId + '" onclick="toggleAnswer(\'' + ansId + '\', this)">📝 我写好了，查看答案</button>';
+    // Show answer toggle (with countdown in quiz mode, immediate in error mode)
+    if (isErrorMode) {
+      html += '<button class="reveal-btn" id="btn-' + ansId + '" onclick="toggleAnswer(\'' + ansId + '\', this)">📝 显示答案</button>';
+    } else {
+      html += '<button class="reveal-btn countdown-btn" id="btn-' + ansId + '" data-countdown="120" disabled>⏳ 请先思考 (2:00)</button>';
+    }
     html += '<div class="answer-panel" id="' + ansId + '">';
     html += '<div class="ans-label">✅ 参考答案：</div>';
     html += '<div class="ans-text">' + highlightKeywords(sq.answer, sq.keywords) + '</div>';
@@ -656,6 +663,44 @@ function renderNonMCQuestion(q, container, isErrorMode) {
 
   html += '</div>';
   container.innerHTML = html;
+  startCountdowns(container);
+}
+
+function clearCountdowns() {
+  if (APP._countdownTimers) {
+    APP._countdownTimers.forEach(clearInterval);
+    APP._countdownTimers = [];
+  }
+}
+
+function startCountdowns(container) {
+  if (!container) return;
+  if (!APP._countdownTimers) APP._countdownTimers = [];
+  container.querySelectorAll('.countdown-btn').forEach(function(btn) {
+    var total = parseInt(btn.getAttribute('data-countdown'));
+    var remaining = total;
+    btn.innerHTML = '⏳ 请先思考 (<span class="countdown-timer">' + formatCountdown(remaining) + '</span>)';
+    var timer = setInterval(function() {
+      remaining--;
+      if (remaining <= 0) {
+        clearInterval(timer);
+        btn.disabled = false;
+        btn.classList.remove('countdown-btn');
+        var ansId = btn.id.replace('btn-', '');
+        btn.setAttribute('onclick', "toggleAnswer('" + ansId + "', this)");
+        btn.textContent = '📝 我写好了，查看答案';
+      } else {
+        btn.innerHTML = '⏳ 请先思考 (<span class="countdown-timer">' + formatCountdown(remaining) + '</span>)';
+      }
+    }, 1000);
+    APP._countdownTimers.push(timer);
+  });
+}
+
+function formatCountdown(secs) {
+  var m = Math.floor(secs / 60);
+  var s = secs % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
 }
 
 function toggleAnswer(ansId, btn) {
@@ -723,6 +768,7 @@ function updateErrorBadge() {
 }
 
 function goNext() {
+  clearCountdowns();
   if (APP.currentIndex < APP.allQuestions.length - 1) {
     APP.currentIndex++;
     APP.isAnswered = false;
@@ -733,6 +779,7 @@ function goNext() {
 }
 
 function goPrev() {
+  clearCountdowns();
   if (APP.currentIndex > 0) {
     APP.currentIndex--;
     APP.isAnswered = false;
@@ -744,6 +791,7 @@ function goPrev() {
 
 // ====== SUBJECT/YEAR SELECTION ======
 function startQuiz(subject) {
+  clearCountdowns();
   APP.subject = subject;
   APP.allQuestions = getQuestions(subject, APP.year);
   APP.currentIndex = 0;
@@ -763,6 +811,7 @@ function startQuiz(subject) {
 }
 
 function goHome() {
+  clearCountdowns();
   showScreen('home');
   updateHomeCounts();
   updateErrorBadge();
