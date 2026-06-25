@@ -559,7 +559,7 @@ function renderMCQuestion(q, container, isErrorMode) {
 
   let html = '<div class="question-card">';
   html += '<span class="question-number">第' + q.number + '题 · 单选</span>';
-  html += '<div class="question-text">' + escapeHtml(q.questionText) + '</div>';
+  html += '<div class="question-text">' + q.questionText.split('\\n').map(l => escapeHtml(l)).join('<br>') + '</div>';
   html += '<div class="options-list">';
 
   const labels = ['A', 'B', 'C', 'D'];

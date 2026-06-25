@@ -128,6 +128,7 @@ def parse_mc(lines, start_idx, subject_code, year, year_short):
         options_line = None
         answer_line = None
         explanation_lines = []
+        body_lines = []  # Capture ①②③④ numbered statements
 
         i += 1
         while i < len(lines):
@@ -137,6 +138,12 @@ def parse_mc(lines, start_idx, subject_code, year, year_short):
                 break
             if re.match(r'^## ', cur):
                 break
+
+            # Capture numbered statement lines (e.g. ①... ②... ③... ④...)
+            if re.search(r'[①-⑩]', cur) and not re.match(r'^[A-D]\.', cur) and not re.match(r'\*\*', cur):
+                body_lines.append(cur)
+                i += 1
+                continue
 
             # Detect options line(s): starts with A.B.C.D. labels separated by full-width or regular spaces
             if re.match(r'^[A-D]\.\s', cur) and ('　' in cur or re.match(r'^[A-D]\.\s', cur)):
@@ -192,6 +199,9 @@ def parse_mc(lines, start_idx, subject_code, year, year_short):
 
         # Build question object
         qid = f"{subject_code}_{year_short}_{qnum}"
+        # Append numbered statement lines (①②③④) to question text
+        if body_lines:
+            qtext = qtext + "\n" + "\n".join(body_lines)
         # Extract keywords from explanation + question text
         keywords = extract_bold_terms(explanation)
         domain_kw = match_domain_terms(explanation + qtext, subject_code)
