@@ -38,12 +38,33 @@ The `答案解析/` directory contains markdown files with complete answer keys 
 A mobile-friendly single-page quiz app for practicing 历史 and 道德与法治 exam questions.
 - Open `index.html` directly in a browser (works offline, no server required)
 - **Home screen**: Select subject (历史/道德与法治), filter by year, access 错题本
-- **Quiz**: 84 MC questions (tap to answer, see correct/wrong feedback + explanation) + 15 non-MC questions (reveal answers), prev/next navigation, progress tracking
+- **Quiz**: MC questions (tap to answer, see correct/wrong feedback + explanation) + non-MC questions (reveal answers), prev/next navigation, progress tracking
+- **Keyboard shortcuts**: Arrow keys (←→↑↓) navigate prev/next; number keys `1-4` or `a-d` select MC answers
 - **错误纠正本 (Error notebook)**: Wrong MC answers auto-saved to localStorage; review, remove individually, or clear all
 - **Keyword highlighting**: Domain terms in explanations highlighted in red for quick review
-- **Data pipeline**: `parse_data.py` reads `答案解析/*.md` → generates `data.js` (99 questions as structured JSON)
+- **Data pipeline**: `parse_data.py` reads `答案解析/*.md` → generates `data.js`. Do NOT manually edit `data.js` — it is auto-generated, edit the source `.md` files and re-run the parser instead.
 - To regenerate data after editing answer files: `/c/Python314/python parse_data.py`
+
+### QUESTION_BANK schema (in `data.js`)
+
+MC questions:
+```
+{ id, subject, year, type: "mc", number, questionText, options[4],
+  answerIndex, answerLabel, explanation, keywords[] }
+```
+
+Non-MC questions:
+```
+{ id, subject, year, type: "non-mc", number, title, materials,
+  subQuestions: [{ subId, label, text, answer, explanation, keywords[] }] }
+```
+
+Question counts are derived from parsed data — 6 papers × (14 MC + 2-3 non-MC each). The count may drift as new papers are added.
 
 ## Environment
 
 No build system, package manager, or virtual environment is configured. For Python scripting, use `/c/Python314/python` (Python 3.14). Key libraries: `python-docx`, `pillow`, `lxml`.
+
+## .gitignore
+
+`__pycache__/`, `*.pyc`, `.DS_Store`, and `Thumbs.db` are excluded. Don't commit build artifacts, `.env` files, or OS junk.
