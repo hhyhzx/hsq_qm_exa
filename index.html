@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>洪山区八下刷题</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #f0f2f5;
+  color: #333;
+  line-height: 1.6;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.app-container {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #f0f2f5;
+}
+.screen { display: none; flex-direction: column; flex: 1; min-height: 100vh; min-height: 100dvh; }
+.screen.active { display: flex; }
+
+/* Header */
+.app-header {
+  background: #1565C0;
+  color: #fff;
+  padding: 12px 16px;
+  padding-top: max(12px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.app-header h1 { font-size: 18px; font-weight: 600; }
+.app-header .header-center { flex: 1; text-align: center; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header-btn {
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.header-btn:active { background: rgba(255,255,255,0.35); }
+
+/* Home Screen */
+.home-content { padding: 24px 16px; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+.subtitle { text-align: center; color: #666; font-size: 15px; margin-bottom: 8px; }
+.subject-cards { display: flex; flex-direction: column; gap: 14px; }
+.subject-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  transition: transform 0.15s;
+  touch-action: manipulation;
+}
+.subject-card:active { transform: scale(0.97); }
+.subject-icon { font-size: 36px; }
+.subject-info { flex: 1; }
+.subject-name { font-size: 18px; font-weight: 600; color: #222; }
+.subject-count { font-size: 13px; color: #888; margin-top: 2px; }
+.subject-arrow { color: #bbb; font-size: 20px; }
+.home-actions { display: flex; gap: 12px; margin-top: 8px; }
+.btn-secondary {
+  flex: 1;
+  background: #fff;
+  border: 1.5px solid #ddd;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  cursor: pointer;
+  text-align: center;
+  touch-action: manipulation;
+}
+.btn-secondary:active { background: #f5f5f5; }
+
+/* Quiz Screen */
+.quiz-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.quiz-footer {
+  background: #fff;
+  padding: 10px 16px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid #eee;
+  flex-shrink: 0;
+}
+.nav-btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  border: 1.5px solid #ddd;
+  background: #fff;
+  color: #333;
+  text-align: center;
+  touch-action: manipulation;
+}
+.nav-btn:active { background: #f5f5f5; }
+.nav-btn:disabled { opacity: 0.35; pointer-events: none; }
+.nav-btn.btn-primary {
+  background: #1565C0;
+  color: #fff;
+  border-color: #1565C0;
+}
+.nav-btn.btn-primary:active { background: #0D47A1; }
+
+/* Progress bar */
+.progress-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #888;
+}
+.stats-text { font-weight: 500; }
+.stats-text .correct { color: #2E7D32; }
+.stats-text .wrong { color: #C62828; }
+
+/* Question card */
+.question-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.question-number {
+  display: inline-block;
+  background: #1565C0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.question-text {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #222;
+  margin-bottom: 16px;
+}
+.question-text p { margin-bottom: 6px; }
+
+/* MC Options */
+.options-list { display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.5;
+  transition: all 0.15s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.option-btn:active { background: #f5f5f5; }
+.option-btn .opt-label {
+  font-weight: 700;
+  color: #1565C0;
+  min-width: 24px;
+  flex-shrink: 0;
+}
+.option-btn.selected { border-color: #1565C0; background: #E3F2FD; }
+.option-btn.correct { border-color: #2E7D32; background: #E8F5E9; }
+.option-btn.correct .opt-label { color: #2E7D32; }
+.option-btn.wrong { border-color: #C62828; background: #FFEBEE; text-decoration: line-through; }
+.option-btn.wrong .opt-label { color: #C62828; }
+
+/* Explanation */
+.explanation-box {
+  background: #FFF8E1;
+  border-left: 4px solid #F9A825;
+  border-radius: 0 10px 10px 0;
+  padding: 16px;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #555;
+  display: none;
+}
+.explanation-box.show { display: block; }
+.explanation-box .exp-label {
+  font-weight: 700;
+  color: #F57F17;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.keyword-red { color: #C62828; font-weight: 700; }
+
+/* Non-MC */
+.non-mc-materials {
+  background: #F5F5F5;
+  padding: 14px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: #555;
+  line-height: 1.7;
+}
+.sub-question {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed #e0e0e0;
+}
+.sub-question:last-child { border-bottom: none; margin-bottom: 0; }
+.sub-q-label {
+  font-weight: 700;
+  color: #1565C0;
+  margin-bottom: 4px;
+}
+.sub-q-text { font-size: 15px; color: #333; margin-bottom: 10px; }
+.reveal-btn {
+  background: #fff;
+  border: 2px solid #1565C0;
+  color: #1565C0;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  font-weight: 600;
+}
+.reveal-btn:active { background: #E3F2FD; }
+.answer-panel {
+  background: #E8F5E9;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 10px;
+  display: none;
+}
+.answer-panel.show { display: block; }
+.answer-panel .ans-label { font-weight: 700; color: #2E7D32; margin-bottom: 4px; }
+.answer-panel .ans-text { font-size: 14px; color: #333; line-height: 1.7; }
+
+/* Essay question */
+.essay-hint {
+  background: #E3F2FD;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1565C0;
+  margin-bottom: 10px;
+}
+
+/* Error Notebook empty */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #888;
+}
+.empty-state p { font-size: 18px; }
+
+/* Year filter modal */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+}
+.modal-content {
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 24px;
+  width: 100%;
+  max-width: 480px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.modal-content h3 { font-size: 17px; margin-bottom: 16px; text-align: center; }
+.year-options { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.year-btn {
+  flex: 1;
+  min-width: calc(50% - 5px);
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: center;
+}
+.year-btn.active { border-color: #1565C0; background: #E3F2FD; color: #1565C0; font-weight: 600; }
+.year-btn:active { background: #f0f0f0; }
+#btn-close-filter { width: 100%; }
+
+/* Error remove button */
+.remove-error-btn {
+  background: none;
+  border: 1px solid #C62828;
+  color: #C62828;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 8px;
+  touch-action: manipulation;
+}
+.remove-error-btn:active { background: #FFEBEE; }
+
+/* Filter chip */
+.filter-chip {
+  display: inline-block;
+  background: rgba(255,255,255,0.25);
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  margin-left: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.filter-chip:active { background: rgba(255,255,255,0.4); }
+
+/* Completion */
+.completion-box {
+  text-align: center;
+  padding: 40px 20px;
+}
+.completion-box .big-icon { font-size: 64px; margin-bottom: 16px; }
+.completion-box h2 { font-size: 22px; color: #2E7D32; margin-bottom: 8px; }
+.completion-box p { color: #888; font-size: 15px; margin-bottom: 24px; }
+
+@media (min-width: 481px) {
+  .app-container { border-left: 1px solid #e0e0e0; border-right: 1px solid #e0e0e0; }
+}
+</style>
+</head>
+<body>
+<div class="app-container" id="app">
+
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <header class="app-header"><h1>洪山区八下·刷题</h1></header>
+    <div class="home-content">
+      <p class="subtitle">选择科目开始刷题</p>
+      <div class="subject-cards">
+        <div class="subject-card" data-subject="h">
+          <span class="subject-icon">📜</span>
+          <div class="subject-info">
+            <div class="subject-name">历史</div>
+            <div class="subject-count" id="count-history">加载中...</div>
+          </div>
+          <span class="subject-arrow">›</span>
+        </div>
+        <div class="subject-card" data-subject="m">
+          <span class="subject-icon">⚖️</span>
+          <div class="subject-info">
+            <div class="subject-name">道德与法治</div>
+            <div class="subject-count" id="count-moral">加载中...</div>
+          </div>
+          <span class="subject-arrow">›</span>
+        </div>
+      </div>
+      <div class="home-actions">
+        <button class="btn-secondary" id="btn-error-book">📖 错题本 <span id="error-count-badge"></span></button>
+        <button class="btn-secondary" id="btn-year-filter-home">📅 选择年份</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="screen-quiz" class="screen">
+    <header class="app-header">
+      <button class="header-btn" id="btn-back-home">← 返回</button>
+      <span class="header-center" id="quiz-title">刷题</span>
+      <button class="header-btn" id="btn-error-icon">📕错题</button>
+    </header>
+    <div class="quiz-body">
+      <div class="progress-bar">
+        <span id="progress-text">第 1/14 题</span>
+        <span class="stats-text" id="stats-text"><span class="correct">✓0</span> <span class="wrong">✗0</span></span>
+      </div>
+      <div id="question-container"></div>
+    </div>
+    <div class="quiz-footer">
+      <button class="nav-btn" id="btn-prev" disabled>← 上一题</button>
+      <span class="filter-chip" id="filter-chip" style="flex:0;align-self:center;font-size:12px;color:#1565C0;"></span>
+      <button class="nav-btn btn-primary" id="btn-next">下一题 →</button>
+    </div>
+  </div>
+
+  <!-- ERROR NOTEBOOK SCREEN -->
+  <div id="screen-error" class="screen">
+    <header class="app-header">
+      <button class="header-btn" id="btn-error-back">← 返回</button>
+      <span class="header-center">错题本</span>
+      <button class="header-btn" id="btn-clear-errors">清空</button>
+    </header>
+    <div class="quiz-body">
+      <div id="error-empty" style="display:none">
+        <div class="empty-state"><p>🎉 暂无错题，继续加油！</p></div>
+      </div>
+      <div id="error-content" style="display:none">
+        <div class="progress-bar"><span id="error-progress-text"></span></div>
+        <div id="error-question-container"></div>
+      </div>
+    </div>
+    <div class="quiz-footer" id="error-footer" style="display:none">
+      <button class="nav-btn" id="btn-error-prev" disabled>← 上一题</button>
+      <button class="nav-btn btn-primary" id="btn-error-next">下一题 →</button>
+    </div>
+  </div>
+
+  <!-- YEAR FILTER MODAL -->
+  <div id="filter-modal" class="modal-overlay" style="display:none">
+    <div class="modal-content">
+      <h3>选择年份</h3>
+      <div class="year-options">
+        <button class="year-btn active" data-year="">全部年份</button>
+        <button class="year-btn" data-year="2022-2023">2022-2023</button>
+        <button class="year-btn" data-year="2023-2024">2023-2024</button>
+        <button class="year-btn" data-year="2024-2025">2024-2025</button>
+      </div>
+      <button class="btn-secondary" id="btn-close-filter">关闭</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+// ====== APP STATE ======
+const APP = {
+  screen: 'home',
+  subject: null,
+  year: null,
+  allQuestions: [],
+  currentIndex: 0,
+  isAnswered: false,
+  selectedOption: null,
+  sessionCorrect: 0,
+  sessionWrong: 0,
+  // Error notebook
+  errorQuestions: [],
+  errorIndex: 0,
+};
+
+const SUBJECT_NAMES = { h: '历史', m: '道德与法治' };
+const SUBJECT_EMOJI = { h: '📜', m: '⚖️' };
+
+// ====== UTILS ======
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
+function highlightKeywords(text, keywords) {
+  if (!text || !keywords || !keywords.length) return escapeHtml(text);
+  const sorted = [...keywords].sort((a, b) => b.length - a.length);
+  const escaped = sorted.map(kw => kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = '(' + escaped.join('|') + ')';
+  try {
+    return escapeHtml(text).replace(new RegExp(pattern, 'g'), '<span class="keyword-red">$1</span>');
+  } catch(e) {
+    return escapeHtml(text);
+  }
+}
+
+function findQuestionById(id) {
+  return QUESTION_BANK.questions.find(q => q.id === id);
+}
+
+// ====== SCREEN SWITCHING ======
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  APP.screen = name;
+}
+
+// ====== localStorage ======
+function loadWrongData() {
+  try {
+    const raw = localStorage.getItem('hsq_wrong_answers');
+    return raw ? JSON.parse(raw) : { ids: {} };
+  } catch(e) { return { ids: {} }; }
+}
+
+function saveWrongData(data) {
+  try {
+    localStorage.setItem('hsq_wrong_answers', JSON.stringify(data));
+  } catch(e) { /* quota exceeded or unavailable */ }
+}
+
+function saveWrongAnswer(q, userAnswerIndex) {
+  const data = loadWrongData();
+  if (!data.ids[q.id]) {
+    data.ids[q.id] = {
+      userAnswer: userAnswerIndex,
+      correctAnswer: q.answerIndex,
+      subject: q.subject,
+      year: q.year,
+      questionNumber: q.number,
+      timestamp: Date.now()
+    };
+    saveWrongData(data);
+  }
+}
+
+function removeWrongAnswer(qid) {
+  const data = loadWrongData();
+  delete data.ids[qid];
+  saveWrongData(data);
+}
+
+function getWrongIds() {
+  const data = loadWrongData();
+  return data.ids || {};
+}
+
+function getWrongCount() {
+  return Object.keys(getWrongIds()).length;
+}
+
+// ====== QUESTION FILTERING ======
+function getQuestions(subject, year) {
+  let list = QUESTION_BANK.questions.filter(q => q.subject === subject);
+  if (year) list = list.filter(q => q.year === year);
+  return list;
+}
+
+// ====== RENDERING ======
+function renderMCQuestion(q, container, isErrorMode) {
+  const wrongInfo = isErrorMode ? getWrongIds()[q.id] : null;
+
+  let html = '<div class="question-card">';
+  html += '<span class="question-number">第' + q.number + '题 · 单选</span>';
+  html += '<div class="question-text">' + escapeHtml(q.questionText) + '</div>';
+  html += '<div class="options-list">';
+
+  const labels = ['A', 'B', 'C', 'D'];
+  const isAnswered = !isErrorMode && APP.isAnswered;
+  const selected = isErrorMode ? wrongInfo?.userAnswer : APP.selectedOption;
+
+  q.options.forEach((opt, idx) => {
+    let cls = 'option-btn';
+    if (isErrorMode || isAnswered) {
+      if (idx === q.answerIndex) cls += ' correct';
+      else if (idx === selected) cls += ' wrong';
+    } else if (idx === selected) {
+      cls += ' selected';
+    }
+    html += '<div class="' + cls + '" data-opt="' + idx + '" ' + (isErrorMode || isAnswered ? '' : 'onclick="handleMCAnswer(' + idx + ')"') + '>';
+    html += '<span class="opt-label">' + labels[idx] + '</span>';
+    html += '<span>' + escapeHtml(opt) + '</span>';
+    html += '</div>';
+  });
+
+  html += '</div>';
+
+  // Explanation
+  const showExp = isErrorMode || isAnswered;
+  html += '<div class="explanation-box' + (showExp ? ' show' : '') + '">';
+  html += '<div class="exp-label">💡 解析</div>';
+  html += '<div>' + highlightKeywords(q.explanation, q.keywords) + '</div>';
+  html += '</div>';
+
+  // Error mode: remove button
+  if (isErrorMode) {
+    html += '<button class="remove-error-btn" onclick="removeError(\'' + q.id + '\')">移出错题本</button>';
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderNonMCQuestion(q, container, isErrorMode) {
+  let html = '<div class="question-card">';
+  html += '<span class="question-number">第' + q.number + '题 · ' + q.title + '</span>';
+
+  if (q.materials) {
+    html += '<div class="non-mc-materials"><strong>📄 材料：</strong><br>' +
+      q.materials.split('\n').map(l => escapeHtml(l)).join('<br>') + '</div>';
+  }
+
+  q.subQuestions.forEach((sq, si) => {
+    html += '<div class="sub-question">';
+    if (sq.label) html += '<div class="sub-q-label">' + escapeHtml(sq.label) + '</div>';
+    html += '<div class="sub-q-text">' + escapeHtml(sq.text) + '</div>';
+
+    // Show answer toggle for non-error mode
+    const ansId = 'ans-' + q.id + '-' + si;
+    html += '<button class="reveal-btn" onclick="toggleAnswer(\'' + ansId + '\')">📝 显示答案</button>';
+    html += '<div class="answer-panel" id="' + ansId + '">';
+    html += '<div class="ans-label">✅ 参考答案：</div>';
+    html += '<div class="ans-text">' + highlightKeywords(sq.answer, sq.keywords) + '</div>';
+    if (sq.explanation) {
+      html += '<div style="margin-top:10px;padding:10px;background:#FFF8E1;border-radius:8px;border-left:3px solid #F9A825;">';
+      html += '<div style="font-weight:700;color:#F57F17;margin-bottom:4px;">💡 解析</div>';
+      html += '<div style="font-size:13px;color:#666;">' + highlightKeywords(sq.explanation, sq.keywords) + '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    html += '</div>';
+  });
+
+  if (isErrorMode) {
+    html += '<button class="remove-error-btn" onclick="removeError(\'' + q.id + '\')">移出错题本</button>';
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function toggleAnswer(ansId) {
+  const panel = document.getElementById(ansId);
+  panel.classList.toggle('show');
+}
+
+function handleMCAnswer(idx) {
+  if (APP.isAnswered) return;
+  APP.isAnswered = true;
+  APP.selectedOption = idx;
+
+  const q = APP.allQuestions[APP.currentIndex];
+  const isCorrect = idx === q.answerIndex;
+
+  if (isCorrect) {
+    APP.sessionCorrect++;
+  } else {
+    APP.sessionWrong++;
+    saveWrongAnswer(q, idx);
+  }
+
+  renderCurrentQuestion();
+  updateStats();
+  updateErrorBadge();
+}
+
+function renderCurrentQuestion() {
+  const q = APP.allQuestions[APP.currentIndex];
+  const container = document.getElementById('question-container');
+  if (!q) {
+    container.innerHTML = '<div class="completion-box"><div class="big-icon">🎉</div><h2>全部完成！</h2><p>你已经完成了当前筛选下的所有题目</p><button class="btn-secondary" onclick="goHome()">返回首页</button></div>';
+    document.getElementById('btn-prev').disabled = true;
+    document.getElementById('btn-next').disabled = true;
+    return;
+  }
+
+  if (q.type === 'mc') {
+    renderMCQuestion(q, container, false);
+  } else {
+    renderNonMCQuestion(q, container, false);
+  }
+
+  updateNavButtons();
+  document.getElementById('progress-text').textContent = '第 ' + (APP.currentIndex + 1) + '/' + APP.allQuestions.length + ' 题';
+}
+
+function updateNavButtons() {
+  document.getElementById('btn-prev').disabled = APP.currentIndex === 0;
+  document.getElementById('btn-next').disabled = APP.currentIndex >= APP.allQuestions.length - 1;
+}
+
+function updateStats() {
+  document.getElementById('stats-text').innerHTML =
+    '<span class="correct">✓' + APP.sessionCorrect + '</span> <span class="wrong">✗' + APP.sessionWrong + '</span>';
+}
+
+function updateErrorBadge() {
+  const count = getWrongCount();
+  const badge = document.getElementById('error-count-badge');
+  badge.textContent = count > 0 ? '(' + count + '题)' : '';
+}
+
+function goNext() {
+  if (APP.currentIndex < APP.allQuestions.length - 1) {
+    APP.currentIndex++;
+    APP.isAnswered = false;
+    APP.selectedOption = null;
+    renderCurrentQuestion();
+    document.getElementById('question-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function goPrev() {
+  if (APP.currentIndex > 0) {
+    APP.currentIndex--;
+    APP.isAnswered = false;
+    APP.selectedOption = null;
+    renderCurrentQuestion();
+    document.getElementById('question-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// ====== SUBJECT/YEAR SELECTION ======
+function startQuiz(subject) {
+  APP.subject = subject;
+  APP.allQuestions = getQuestions(subject, APP.year);
+  APP.currentIndex = 0;
+  APP.isAnswered = false;
+  APP.selectedOption = null;
+  APP.sessionCorrect = 0;
+  APP.sessionWrong = 0;
+  showScreen('quiz');
+
+  const name = SUBJECT_NAMES[subject];
+  const yearStr = APP.year || '全部年份';
+  document.getElementById('quiz-title').textContent = name + ' · ' + yearStr;
+  document.getElementById('filter-chip').textContent = APP.year || '全部';
+
+  renderCurrentQuestion();
+  updateStats();
+}
+
+function goHome() {
+  showScreen('home');
+  updateHomeCounts();
+  updateErrorBadge();
+}
+
+// ====== YEAR FILTER ======
+function showFilter() {
+  document.getElementById('filter-modal').style.display = 'flex';
+  // Highlight active year
+  document.querySelectorAll('.year-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.year === (APP.year || ''));
+  });
+}
+
+function hideFilter() {
+  document.getElementById('filter-modal').style.display = 'none';
+}
+
+function setYear(year) {
+  APP.year = year || null;
+  if (APP.subject) {
+    APP.allQuestions = getQuestions(APP.subject, APP.year);
+    APP.currentIndex = 0;
+    APP.isAnswered = false;
+    APP.selectedOption = null;
+    const yearStr = APP.year || '全部年份';
+    document.getElementById('quiz-title').textContent = SUBJECT_NAMES[APP.subject] + ' · ' + yearStr;
+    document.getElementById('filter-chip').textContent = APP.year || '全部';
+    renderCurrentQuestion();
+  }
+  hideFilter();
+}
+
+// ====== ERROR NOTEBOOK ======
+function showErrorBook() {
+  const wrongIds = getWrongIds();
+  APP.errorQuestions = QUESTION_BANK.questions.filter(q => wrongIds[q.id]);
+  APP.errorIndex = 0;
+  showScreen('error');
+
+  if (APP.errorQuestions.length === 0) {
+    document.getElementById('error-empty').style.display = 'block';
+    document.getElementById('error-content').style.display = 'none';
+    document.getElementById('error-footer').style.display = 'none';
+    document.getElementById('btn-clear-errors').style.display = 'none';
+  } else {
+    document.getElementById('error-empty').style.display = 'none';
+    document.getElementById('error-content').style.display = 'block';
+    document.getElementById('error-footer').style.display = 'flex';
+    document.getElementById('btn-clear-errors').style.display = 'block';
+    renderErrorQuestion();
+  }
+}
+
+function renderErrorQuestion() {
+  const q = APP.errorQuestions[APP.errorIndex];
+  const container = document.getElementById('error-question-container');
+  const wrongIds = getWrongIds();
+
+  if (!q) {
+    container.innerHTML = '<div class="empty-state"><p>🎉 已浏览全部错题！</p></div>';
+    document.getElementById('btn-error-prev').disabled = true;
+    document.getElementById('btn-error-next').disabled = true;
+    return;
+  }
+
+  if (q.type === 'mc') {
+    renderMCQuestion(q, container, true);
+  } else {
+    renderNonMCQuestion(q, container, true);
+  }
+
+  document.getElementById('error-progress-text').textContent =
+    '第 ' + (APP.errorIndex + 1) + '/' + APP.errorQuestions.length + ' 道错题';
+  document.getElementById('btn-error-prev').disabled = APP.errorIndex === 0;
+  document.getElementById('btn-error-next').disabled = APP.errorIndex >= APP.errorQuestions.length - 1;
+}
+
+function removeError(qid) {
+  removeWrongAnswer(qid);
+  // Refresh error list
+  const wrongIds = getWrongIds();
+  APP.errorQuestions = QUESTION_BANK.questions.filter(q => wrongIds[q.id]);
+  if (APP.errorQuestions.length === 0) {
+    showErrorBook();
+  } else {
+    if (APP.errorIndex >= APP.errorQuestions.length) {
+      APP.errorIndex = APP.errorQuestions.length - 1;
+    }
+    renderErrorQuestion();
+  }
+  updateErrorBadge();
+}
+
+function clearAllErrors() {
+  if (confirm('确定要清空所有错题记录吗？')) {
+    localStorage.removeItem('hsq_wrong_answers');
+    showErrorBook();
+    updateErrorBadge();
+  }
+}
+
+function errorNext() {
+  if (APP.errorIndex < APP.errorQuestions.length - 1) {
+    APP.errorIndex++;
+    renderErrorQuestion();
+    document.getElementById('error-question-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function errorPrev() {
+  if (APP.errorIndex > 0) {
+    APP.errorIndex--;
+    renderErrorQuestion();
+    document.getElementById('error-question-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// ====== HOME COUNTS ======
+function updateHomeCounts() {
+  const hCount = QUESTION_BANK.questions.filter(q => q.subject === 'h').length;
+  const mCount = QUESTION_BANK.questions.filter(q => q.subject === 'm').length;
+  document.getElementById('count-history').textContent = hCount + ' 题';
+  document.getElementById('count-moral').textContent = mCount + ' 题';
+}
+
+// ====== EVENT LISTENERS ======
+document.querySelectorAll('.subject-card').forEach(card => {
+  card.addEventListener('click', () => startQuiz(card.dataset.subject));
+});
+
+document.getElementById('btn-back-home').addEventListener('click', goHome);
+document.getElementById('btn-next').addEventListener('click', goNext);
+document.getElementById('btn-prev').addEventListener('click', goPrev);
+document.getElementById('btn-error-book').addEventListener('click', showErrorBook);
+document.getElementById('btn-error-icon').addEventListener('click', showErrorBook);
+document.getElementById('btn-error-back').addEventListener('click', () => {
+  // Go back to previous screen
+  if (APP.subject) {
+    showScreen('quiz');
+  } else {
+    goHome();
+  }
+});
+document.getElementById('btn-clear-errors').addEventListener('click', clearAllErrors);
+document.getElementById('btn-error-prev').addEventListener('click', errorPrev);
+document.getElementById('btn-error-next').addEventListener('click', errorNext);
+document.getElementById('btn-year-filter-home').addEventListener('click', showFilter);
+document.getElementById('btn-close-filter').addEventListener('click', hideFilter);
+document.getElementById('filter-chip').addEventListener('click', function(e) {
+  e.stopPropagation();
+  showFilter();
+});
+
+document.querySelectorAll('.year-btn').forEach(btn => {
+  btn.addEventListener('click', () => setYear(btn.dataset.year));
+});
+
+// Close filter modal on overlay click
+document.getElementById('filter-modal').addEventListener('click', function(e) {
+  if (e.target === this) hideFilter();
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+  if (APP.screen === 'quiz') {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goNext(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goPrev(); }
+    // Number keys for MC answers
+    if (!APP.isAnswered && APP.allQuestions[APP.currentIndex]?.type === 'mc') {
+      const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+      if (e.key.toLowerCase() in keyMap) {
+        handleMCAnswer(keyMap[e.key.toLowerCase()]);
+      }
+    }
+  }
+  if (APP.screen === 'error') {
+    if (e.key === 'ArrowRight') { e.preventDefault(); errorNext(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); errorPrev(); }
+  }
+});
+
+// ====== INIT ======
+function init() {
+  updateHomeCounts();
+  updateErrorBadge();
+  // Set initial year filter to null
+  APP.year = null;
+}
+
+// Wait for QUESTION_BANK to be available
+if (typeof QUESTION_BANK !== 'undefined') {
+  init();
+} else {
+  window.addEventListener('load', init);
+}
+</script>
+</body>
+</html>
